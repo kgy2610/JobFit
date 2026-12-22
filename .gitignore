@@ -1,0 +1,17 @@
+# JobFit/.gitignore
+
+.env
+*.key
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+db.sqlite3
+
+*.pdf
+data/private/
+
+.cache/
+.DS_Store
