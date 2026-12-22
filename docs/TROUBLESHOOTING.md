@@ -1,0 +1,27 @@
+# 트러블슈팅
+
+개발 중 겪은 문제와 해결 과정을 기록한다. 형식: 증상, 원인, 해결, 남은 것.
+
+## 1. commit-format-guard 훅이 커밋이 아닌 명령을 차단함 (2026-12-22)
+
+**증상**
+`feat/access-password` 작업에서 문서를 고치는 `python - <<'EOF' ... EOF` 스크립트와 `git commit`을 한 명령으로 묶어 실행하자 아래 오류로 차단되었다. 이 명령에서는 커밋도, 문서 수정도 실행되지 않았다.
+
+```
+commit blocked: 제목이 'type: 제목' 형식이 아닙니다 -> 'p="README.md"'
+```
+
+**원인**
+`commit_format_guard.py`가 두 단계로 동작한다.
+1. 명령 어딘가에 `git commit`이 있으면 검사 대상으로 본다. (`GIT_COMMIT` 정규식)
+2. 커밋 제목을 찾을 때 `-m` 옵션보다 먼저 heredoc 본문(`<<'EOF'` 이후)을 찾고, 있으면 그 첫 줄을 제목으로 쓴다. (`extract_message`)
+
+그래서 `python - <<'EOF'`의 첫 줄 `p="README.md"`를 커밋 제목으로 읽었고, 형식이 틀렸다고 판단했다. 훅은 heredoc이 `git commit`에 속한 것인지 확인하지 않는다.
+
+**해결 (우회)**
+문서 수정 명령과 `git commit` 명령을 나눠서 실행했다. 훅은 수정하지 않았다.
+
+**남은 것**
+- 훅은 heredoc을 `git commit`에 붙은 것(예: `git commit -F - <<'EOF'`)일 때만 메시지로 보도록 고칠 수 있다. 훅은 별도 폴더(`14_claude/02_hook`)에서 관리하므로 이 레포에서는 고치지 않았다.
+- 고칠 때는 `-m`으로 쓴 일반 커밋, heredoc 커밋, 커밋과 무관한 heredoc이 섞인 명령을 각각 테스트해야 한다.
+- 지금은 "한 명령에 heredoc과 `git commit`을 같이 쓰지 않는다"로 피한다.
