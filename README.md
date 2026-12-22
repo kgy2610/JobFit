@@ -24,3 +24,5 @@ python manage.py runserver
 테스트: `python manage.py test`
 
 `DJANGO_SECRET_KEY`가 비어 있으면 `DEBUG=True`일 때만 개발용 값으로 실행되고, 그렇지 않으면 시작 시 오류가 납니다. 운영 배포에서는 `ALLOWED_HOSTS`(쉼표로 구분)도 환경변수로 설정합니다.
+
+`ACCESS_PASSWORD`는 접속 비밀번호입니다. Claude API를 호출하는 요청은 폼 필드 `access_password`로 이 값을 함께 보내야 하고, 틀리거나 `ACCESS_PASSWORD`가 비어 있으면 403으로 거부합니다. 서버는 로그인 상태를 저장하지 않고 요청마다 검사합니다.
