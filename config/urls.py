@@ -5,4 +5,5 @@ from core import views
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("access/check", views.access_check, name="access_check"),
 ]

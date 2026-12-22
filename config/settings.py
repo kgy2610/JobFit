@@ -16,6 +16,7 @@ if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY 환경변수가 필요합니다 (.env.example 참고)")
     SECRET_KEY = "insecure-dev-only-key"  # DEBUG일 때만 허용하는 로컬 개발용 값
+ACCESS_PASSWORD = os.environ.get("ACCESS_PASSWORD", "")  # 비어 있으면 모든 요청을 거부한다
 ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h]
 if DEBUG:
     ALLOWED_HOSTS += ["localhost", "127.0.0.1"]
