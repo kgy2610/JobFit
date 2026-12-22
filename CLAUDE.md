@@ -24,8 +24,11 @@
 - 완료 조건(테스트)을 먼저 작성하고, 통과하면 완료로 표시한다. 테스트 없이 "된 것 같다"로 끝내지 않는다.
 - 브랜치: `develop`에서 `feat/<이름>` 또는 `fix/<이름>`을 만든다. main에는 배포 직전에만 올린다. 병합은 PR로 하고 리뷰는 사람이 한다.
 - 커밋: `git commit -m "type: 제목" -m "본문 한 줄"`
-  - type은 feat, fix, docs, style, refactor
-  - commit-format-guard 훅이 검사한다. 훅이 허용하는 type은 이 문서 작성 시점에 확인 안 됨.
+  - 커밋 전에 `cm:cm` 스킬로 메시지를 만든다. 스킬은 명령만 제시하므로 실제 커밋은 그 명령으로 직접 실행한다.
+  - type은 훅(commit-format-guard)의 허용 목록을 기준으로 정한다: feat, fix, refactor, docs, style, test, chore, perf, build, ci
+  - 스킬의 type 목록(feat, fix, docs, style, refactor, test, chore)에는 perf, build, ci가 없다. 이 셋이 필요하면 스킬이 제시한 type을 훅 목록에 맞춰 직접 고친다.
+  - 스킬이 허용하는 `feat!:` 형식은 훅이 막으므로 쓰지 않는다.
+  - 훅은 첫 번째 `-m`의 제목만 검사한다. 형식이 틀리면 커밋이 차단된다.
 - 코드를 보여 줄 때는 파일별 코드블록으로, 첫 줄에 파일 경로 주석, 추가·수정한 줄에는 주석 표시.
 
 ## 명령어 (확인 안 됨: 실제 프로젝트 생성 후 맞춰 적을 것)
