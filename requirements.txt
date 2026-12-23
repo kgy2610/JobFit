@@ -7,3 +7,7 @@ pdfplumber
 pillow
 anthropic
 python-dotenv
+# NLI 배포 측정 (CPU 전용 torch)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+transformers==5.20.2
