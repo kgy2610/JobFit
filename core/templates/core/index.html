@@ -1,0 +1,28 @@
+<!-- core/templates/core/index.html -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobFit</title>
+</head>
+<body>
+  <h1>JobFit</h1>
+  <form id="access-form" method="post" action="{% url 'access_check' %}">
+    {% csrf_token %}
+    <label for="access_password">접속 비밀번호</label>
+    <input id="access_password" name="access_password" type="password" autocomplete="off" required>
+    <button type="submit">확인</button>
+  </form>
+  <p id="access-result" role="status"></p>
+  <script>
+    const form = document.getElementById("access-form");
+    const result = document.getElementById("access-result");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+      result.textContent = res.ok ? "확인되었습니다." : "비밀번호가 틀렸습니다.";
+    });
+  </script>
+</body>
+</html>

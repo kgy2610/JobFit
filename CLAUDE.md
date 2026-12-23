@@ -44,9 +44,11 @@
   - 훅은 첫 번째 `-m`의 제목만 검사한다. 형식이 틀리면 커밋이 차단된다.
 - 코드를 보여 줄 때는 파일별 코드블록으로, 첫 줄에 파일 경로 주석, 추가·수정한 줄에는 주석 표시.
 
-## 명령어 (확인 안 됨: 실제 프로젝트 생성 후 맞춰 적을 것)
+## 명령어
+- 설치: `python -m venv .venv` 후 `pip install -r requirements.txt`
 - 실행: `python manage.py runserver`
-- 테스트: `python manage.py test`
+- 테스트: `python manage.py test` (`.env`에 `DJANGO_SECRET_KEY`가 있어야 한다)
+- 점검: `python manage.py check`, `python manage.py makemigrations`("No changes detected"여야 한다)
 
 ## 미정 (임의로 정하지 말 것)
 - 일치율 계산식, 응답 JSON 스키마, 기술 별칭 사전, 내보내기 파일 형식, 이미지 공고 검증·입력 방식(전체/세로 분할/윗부분), NLI 기준값

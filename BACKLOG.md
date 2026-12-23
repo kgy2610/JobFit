@@ -6,9 +6,9 @@
 ## 준비
 - [x] 레포 초기 설정(.gitignore, .env.example, README, docs/기획서.md) | main(최초 1회) | `.env`가 git에 추적되지 않음 (`git status`로 확인) | 완료(2026-12-22). `git check-ignore -v .env`로 `.gitignore:3` 확인
 - [x] develop 브랜치 생성 | develop | 원격에 develop 존재 | 완료(2026-12-22)
-- [ ] Django 뼈대, DB 없음 설정(세션·인증·admin 앱 제외) | feat/django-skeleton | `python manage.py check` 통과, `makemigrations`가 필요 없음, README 실행·테스트 방법 작성, CLAUDE.md 명령어 항목 확정 | Python 3.14와 Django 5.2 호환은 확인 안 됨. Vercel은 Python 3.12 이상
-- [ ] 접속 비밀번호 확인(환경변수 ACCESS_PASSWORD) | feat/access-password | 비밀번호 없이 접근 시 거부, 맞는 값이면 통과, 틀리면 Claude API가 호출되지 않음 (테스트 3개) |
-- [ ] 빈 페이지 배포(Vercel) | feat/deploy | 배포 주소에서 접속 비밀번호 화면이 열림 | 대안은 Render. 무료 플랜 약관상 사용 가능 여부는 확인 안 됨. API 키는 환경변수, `DEBUG=False`, `ALLOWED_HOSTS` 설정
+- [x] Django 뼈대, DB 없음 설정(세션·인증·admin 앱 제외) | feat/django-skeleton | `python manage.py check` 통과, `makemigrations`가 필요 없음, README 실행·테스트 방법 작성, CLAUDE.md 명령어 항목 확정 | 완료(2026-12-22). Python 3.14.6 + Django 5.2.20에서 테스트 5개, check, makemigrations 통과. 프로젝트 폴더 `config`, 앱 `core`. `DATABASES = {}`는 Django가 더미 백엔드로 채움. SECRET_KEY는 DEBUG일 때만 대체 값 허용
+- [x] 접속 비밀번호 확인(환경변수 ACCESS_PASSWORD) | feat/access-password | 비밀번호 없이 접근 시 거부, 맞는 값이면 통과, 틀리면 Claude API가 호출되지 않음 (테스트 6개) | 완료(2026-12-22). 요청마다 폼 필드 access_password를 검사(무상태), ACCESS_PASSWORD가 비면 전부 거부, 틀린 횟수 제한은 없음. 화면의 입력창과 POST 시 CSRF 토큰 전송은 업로드 화면 작업에서 처리
+- [ ] 빈 페이지 배포(Vercel) | feat/deploy | 배포 주소에서 접속 비밀번호 화면이 열림 | 진행(2026-12-22): 비밀번호 입력 화면과 테스트 13개 통과까지 완료. 진행(2026-12-23): `feat/deploy` Preview에서 비밀번호 화면과 확인 문구를 확인함, `develop`·`main` 병합 후 Production 확인 대기. Vercel은 manage.py와 WSGI_APPLICATION으로 Django를 인식하므로 vercel.json 불필요(공식 문서). Python 버전 선택, ALLOWED_HOSTS 권장값, 프로덕션 브랜치는 문서에 없어 확인 안 됨. 환경변수 4개는 Vercel 화면에 입력함, ALLOWED_HOSTS는 첫 배포 후 도메인 확인해 추가하고 재배포. 대안은 Render. 무료 플랜 약관상 사용 가능 여부는 확인 안 됨
 - [ ] NLI 배포 가능성 측정 | feat/nli-deploy-check | NLI 포함 구성을 배포해 함수 크기(한도 500MB), 모델 로딩 시간, 메모리, 한 건당 응답 시간이 기록됨 | 안 올라가면 2단계를 Claude 재확인으로 대체하거나 배포 환경을 바꾼다. 개발 초기에 할 것
 - [ ] 사양서 작성 | docs/spec | `docs/SPEC.md`에 JSON 스키마, 일치율 식, 별칭 사전 초안, 내보내기 형식이 있음 (사용자 승인 필요) | 지금 초안에는 NLI 근거 상태(확인됨/약함)와 강조 기술 규칙이 없음. 승인 전까지 구현에 쓰지 말 것
 
