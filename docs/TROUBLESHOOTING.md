@@ -42,4 +42,4 @@ Import 직후의 배포는 기본 브랜치 `main`을 사용한다. 이때 `main
 Django 코드가 있는 `feat/deploy`를 push해 Preview를 만들었다. 코드나 설정은 고치지 않았고, Preview에서 비밀번호 화면이 열렸다.
 
 **남은 것**
-- `main`에 병합한 뒤 Production 배포를 확인한다.
+- 없음. `main` 병합 후 Production에서 비밀번호 화면을 확인했다.
