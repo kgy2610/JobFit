@@ -25,3 +25,21 @@ commit blocked: 제목이 'type: 제목' 형식이 아닙니다 -> 'p="README.md
 - 훅은 heredoc을 `git commit`에 붙은 것(예: `git commit -F - <<'EOF'`)일 때만 메시지로 보도록 고칠 수 있다. 훅은 별도 폴더(`14_claude/02_hook`)에서 관리하므로 이 레포에서는 고치지 않았다.
 - 고칠 때는 `-m`으로 쓴 일반 커밋, heredoc 커밋, 커밋과 무관한 heredoc이 섞인 명령을 각각 테스트해야 한다.
 - 지금은 "한 명령에 heredoc과 `git commit`을 같이 쓰지 않는다"로 피한다.
+
+## 2. Vercel 첫 배포에서 Django entrypoint를 찾지 못함 (2026-12-23)
+
+**증상**
+Vercel에서 저장소를 Import한 뒤 배포가 아래 오류로 실패했다.
+
+```
+Error: [DJANGO_ENTRYPOINT_NOT_FOUND] No Django entrypoint found.
+```
+
+**원인**
+Import 직후의 배포는 기본 브랜치 `main`을 사용한다. 이때 `main`에는 문서와 `requirements.txt`만 있고 Django 코드(`manage.py`, `config/`)가 없었다.
+
+**해결**
+Django 코드가 있는 `feat/deploy`를 push해 Preview를 만들었다. 코드나 설정은 고치지 않았고, Preview에서 비밀번호 화면이 열렸다.
+
+**남은 것**
+- `main`에 병합한 뒤 Production 배포를 확인한다.
