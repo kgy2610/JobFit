@@ -68,3 +68,18 @@
 0.001  Kubernetes <- Kubernetes 강의를 수강했다
 0.217  React <- React 경험이 있는 팀원과 협업했다
 ```
+
+## Vercel 배포 측정 (2026-12-23)
+
+코드는 `feat/nli-deploy-check` 브랜치, Preview 배포에서 측정했다. 구성: Hobby, iad1, Python 3.12, torch 2.14.1+cpu, transformers 5.20.2, `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`, `HF_HOME=/tmp/hf`. 입력은 고정한 샘플 문장 1개, 요청 4회.
+
+| 항목 | 결과 |
+|---|---|
+| 함수 크기 (Vercel 화면 표시) | 399MB (압축 전후 중 어느 값인지 확인 안 됨, 모델 가중치 443MB는 실행 중 내려받음) |
+| 빌드와 배포 시간 | 8분 42초 |
+| 첫 요청 (cold) | 총 8.6초, 모델 로딩 7.53초, 추론 140ms |
+| 이후 요청 3회 | 총 0.4~0.5초, 추론 217~315ms |
+| 최대 메모리 | 741~874MB (한도 2GB) |
+| 점수 | 0.952 (로컬 실험과 같음) |
+
+확인 안 됨: Large Functions 설정 없이도 올라가는지, 여러 문장을 판정할 때의 응답 시간과 메모리, 오래 쉰 뒤의 콜드 스타트 시간.
