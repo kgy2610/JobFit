@@ -46,7 +46,10 @@ class UploadTests(SimpleTestCase):
 
     def test_extraction_failure_is_502(self):
         with mock.patch("core.views.analyze", side_effect=RuntimeError("secret text")):
-            res = self.post(make_pdf("x"))
+            with self.assertLogs("core.views", "ERROR") as logs:
+                res = self.post(make_pdf("x"))
+        self.assertIn("RuntimeError", res.json()["error"])
+        self.assertNotIn("secret", "".join(logs.output))
         self.assertEqual(res.status_code, 502)
         self.assertNotIn("secret", res.json()["error"])
 
