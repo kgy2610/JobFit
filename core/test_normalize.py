@@ -12,7 +12,7 @@ class NormalizeTests(SimpleTestCase):
                     self.assertEqual(normalize_name(alias), canonical)
 
     def test_spec_examples(self):
-        cases = {"Spring Boot": "Spring", "AWS EC2": "AWS", "S3": "AWS", "k8s": "Kubernetes"}
+        cases = {"Spring Boot": "Spring", "AWS EC2": "AWS", "S3": "AWS", "AWS Lightsail": "AWS", "Lightsail": "AWS", "k8s": "Kubernetes"}
         for alias, canonical in cases.items():
             self.assertEqual(normalize_name(alias), canonical)
 

@@ -13,7 +13,7 @@ ALIASES = {
     "Node.js": ["Node", "NodeJS"],
     "MySQL": ["My SQL"],
     "PostgreSQL": ["Postgres"],
-    "AWS": ["Amazon Web Services", "AWS EC2", "EC2", "AWS S3", "S3", "AWS RDS", "RDS"],
+    "AWS": ["Amazon Web Services", "AWS EC2", "EC2", "AWS S3", "S3", "AWS RDS", "RDS", "AWS Lightsail", "Lightsail"],
     "Docker": ["도커"],
     "Kubernetes": ["k8s", "쿠버네티스"],
     "Git": ["깃"],
