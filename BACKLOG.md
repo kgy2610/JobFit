@@ -10,7 +10,7 @@
 - [x] 접속 비밀번호 확인(환경변수 ACCESS_PASSWORD) | feat/access-password | 비밀번호 없이 접근 시 거부, 맞는 값이면 통과, 틀리면 Claude API가 호출되지 않음 (테스트 6개) | 완료(2026-12-22). 요청마다 폼 필드 access_password를 검사(무상태), ACCESS_PASSWORD가 비면 전부 거부, 틀린 횟수 제한은 없음. 화면의 입력창과 POST 시 CSRF 토큰 전송은 업로드 화면 작업에서 처리
 - [x] 빈 페이지 배포(Vercel) | feat/deploy | 배포 주소에서 접속 비밀번호 화면이 열림 | 진행(2026-12-22): 비밀번호 입력 화면과 테스트 13개 통과까지 완료. 진행(2026-12-23): `feat/deploy` Preview에서 비밀번호 화면과 확인 문구를 확인함, 완료(2026-12-23): PR #7, #8 병합 후 Production(https://job-fit-theta.vercel.app/)에서 비밀번호 화면 확인. 환경변수는 `DJANGO_SECRET_KEY`, `ACCESS_PASSWORD`, `ALLOWED_HOSTS=.vercel.app`, `ANTHROPIC_API_KEY`는 `feat/extract-skills` 때 필요. Vercel은 manage.py와 WSGI_APPLICATION으로 Django를 인식하므로 vercel.json 불필요(공식 문서). Python 버전 선택, ALLOWED_HOSTS 권장값, 프로덕션 브랜치는 문서에 없어 확인 안 됨. 환경변수 4개는 Vercel 화면에 입력함, ALLOWED_HOSTS는 첫 배포 후 도메인 확인해 추가하고 재배포. 대안은 Render. 무료 플랜 약관상 사용 가능 여부는 확인 안 됨
 - [x] NLI 배포 가능성 측정 | feat/nli-deploy-check | NLI 포함 구성을 배포해 함수 크기(한도 500MB), 모델 로딩 시간, 메모리, 한 건당 응답 시간이 기록됨 | 안 올라가면 2단계를 Claude 재확인으로 대체하거나 배포 환경을 바꾼다. 완료(2026-12-23): Preview에서 동작함. 함수 399MB(화면 표시), cold 8.6초, 이후 0.4~0.5초, 메모리 최대 874MB (`docs/NLI_실험결과.md`). 코드와 torch 의존성은 `feat/nli-deploy-check`에만 있고 `feat/nli-judge`에서 가져간다
-- [ ] 사양서 작성 | docs/spec | `docs/SPEC.md`에 JSON 스키마, 일치율 식, 별칭 사전 초안, 내보내기 형식이 있음 (사용자 승인 필요) | 지금 초안에는 NLI 근거 상태(확인됨/약함)와 강조 기술 규칙이 없음. 승인 전까지 구현에 쓰지 말 것
+- [x] 사양서 작성 | docs/spec | `docs/SPEC.md`에 JSON 스키마, 일치율 식, 별칭 사전 초안, 내보내기 형식이 있음 (사용자 승인 필요) | 완료(2026-12-23): 사용자 승인. 미정은 NLI 기준값, `max_tokens`, 이미지 입력 방식
 
 ## 1순위 (반드시)
 - [ ] 기술 추출 프롬프트와 응답 파싱 | feat/extract-skills | 샘플 포트폴리오 텍스트로 스키마에 맞는 JSON을 반환, 학습 중·계획·관심 표현만 있는 기술은 추출되지 않음(샘플 기준), 모델은 목(mock)으로 테스트 | 출력은 짧게, `max_tokens` 제한
