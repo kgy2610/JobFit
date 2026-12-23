@@ -27,7 +27,21 @@
     <button type="submit">올리기</button>
   </form>
   <p id="upload-status" role="status"></p>
-  <pre id="upload-text" style="white-space: pre-wrap"></pre>
+
+  <section id="review" hidden>
+    <h2>기술 확인</h2>
+    <p>틀린 이름은 고치고, 뺄 기술은 선택을 해제하세요. "근거 약함"은 근거 문장을 확인해 주세요.</p>
+    <ul id="skill-list"></ul>
+    <form id="add-skill-form">
+      <label for="new-skill">기술 직접 추가</label>
+      <input id="new-skill" type="text" autocomplete="off" required>
+      <button type="submit">추가</button>
+    </form>
+    <details>
+      <summary>Claude에 보낸 글 (가린 뒤)</summary>
+      <pre id="upload-text" style="white-space: pre-wrap"></pre>
+    </details>
+  </section>
   <script>
     const form = document.getElementById("access-form");
     const result = document.getElementById("access-result");
@@ -40,9 +54,45 @@
     const uploadForm = document.getElementById("upload-form");
     const uploadStatus = document.getElementById("upload-status");
     const uploadText = document.getElementById("upload-text");
+    const review = document.getElementById("review");
+    const skillList = document.getElementById("skill-list");
+    const STATUS = { confirmed: "근거 확인됨", weak: "근거 약함", unchecked: "판정 안 함" };
+    let skills = [];  // 서버에 저장하지 않고 이 화면에만 둔다.
+
+    function element(tag, properties) {
+      return Object.assign(document.createElement(tag), properties);
+    }
+
+    function renderSkills() {
+      skillList.replaceChildren(...skills.map((skill, index) => {
+        const item = element("li", {});
+        const check = element("input", { type: "checkbox", checked: skill.included, ariaLabel: "포함" });
+        check.addEventListener("change", () => { skill.included = check.checked; });
+        const name = element("input", { type: "text", value: skill.name, ariaLabel: "기술 이름" });
+        name.addEventListener("input", () => { skill.name = name.value; });
+        const remove = element("button", { type: "button", textContent: "삭제" });
+        remove.addEventListener("click", () => { skills.splice(index, 1); renderSkills(); });
+        const status = element("span", { textContent: STATUS[skill.evidence_status] || "직접 추가" });
+        const evidence = element("div", { textContent: skill.evidence || "" });
+        item.append(check, name, " ", status, " ", remove, evidence);
+        return item;
+      }));
+    }
+
+    document.getElementById("add-skill-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("new-skill");
+      const name = input.value.trim();
+      if (!name) return;
+      skills.push({ name, evidence: null, evidence_status: null, included: true });
+      input.value = "";
+      renderSkills();
+    });
+
     uploadForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       uploadText.textContent = "";
+      review.hidden = true;
       const data = new FormData(uploadForm);
       if (data.get("portfolio").size > 4400000) {
         uploadStatus.textContent = "파일은 4.4MB 이하여야 합니다.";
@@ -56,8 +106,12 @@
         return;
       }
       const body = await res.json().catch(() => ({ error: "업로드에 실패했습니다." }));
-      uploadStatus.textContent = body.error || body.notice || "가린 결과입니다.";
-      uploadText.textContent = body.text || "";
+      uploadStatus.textContent = body.error || body.notice || "추출을 마쳤습니다.";
+      if (!body.skills) return;
+      skills = body.skills.map((skill) => ({ ...skill, included: true }));
+      uploadText.textContent = body.text;
+      renderSkills();
+      review.hidden = false;
     });
   </script>
 </body>

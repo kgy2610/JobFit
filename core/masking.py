@@ -3,6 +3,15 @@
 import re
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+_URL_CHARS = r"[^\s<>()\[\]가-힣]"
+_LINK = re.compile(
+    rf"(?:https?://|www\.){_URL_CHARS}+"
+    r"|(?<![A-Za-z0-9@.-])(?:[A-Za-z0-9-]+\.)*"
+    r"(?:github\.com|github\.io|gitlab\.com|notion\.so|notion\.site|velog\.io|tistory\.com|linkedin\.com)"
+    rf"(?![A-Za-z0-9-]|\.[A-Za-z0-9])(?:/{_URL_CHARS}*)?"
+    # 그 밖의 도메인은 경로가 있을 때만 (Node.js, ASP.NET은 남긴다).
+    rf"|(?<![A-Za-z0-9@.-])(?:[A-Za-z0-9-]+\.)+(?:com|io|so|net|org|kr|me|dev|app)/{_URL_CHARS}*"
+)
 _RESIDENT = re.compile(r"(?<!\d)\d{6}\s?-\s?[1-4]\d{6}(?!\d)")
 _PHONE = re.compile(
     r"(?<![\d.])"
@@ -31,6 +40,7 @@ _ADDRESS = re.compile(
 
 def mask(text: str, name: str) -> str:
     text = _EMAIL.sub("[이메일]", text)
+    text = _LINK.sub("[링크]", text)
     text = _RESIDENT.sub("[주민번호]", text)
     text = _PHONE.sub("[전화번호]", text)
     text = _ADDRESS.sub("[주소]", text)
