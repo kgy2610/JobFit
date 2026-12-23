@@ -31,5 +31,10 @@ def normalize_name(name: str) -> str:
     return _LOOKUP.get(name.strip().casefold(), name)
 
 
+def name_key(name: str) -> str:
+    """같은 기술인지 비교하는 키. 사전에 없는 이름도 대소문자를 무시한다."""
+    return normalize_name(name).strip().casefold()
+
+
 def normalize_skills(skills: list[dict]) -> list[dict]:
     return [{**skill, "name": normalize_name(skill["name"])} for skill in skills]
