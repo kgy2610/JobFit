@@ -1,5 +1,6 @@
 # core/jobkorea.py
 """잡코리아 공고에서 주요업무·자격요건·우대사항을 읽는다. 저장하지 않는다."""
+import html
 import json
 import re
 
@@ -13,6 +14,7 @@ HEADERS = {"User-Agent": "JobFit/0.1"}  # 브라우저로 위장하지 않는다
 TIMEOUT = 10
 MAX_BYTES = 2_000_000
 
+_TITLE = re.compile(r"<title>(.*?)</title>", re.DOTALL)
 _CHUNK = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
 _BLOCK = re.compile(r"[0-9a-f]+:T([0-9a-f]+),")  # 긴 글: 번호:T바이트수(16진수),본문
 
@@ -36,7 +38,8 @@ class JobReadError(Exception):
         super().__init__("공고를 읽지 못했습니다. 공고를 캡처한 이미지를 올려 주세요.")
 
 
-def fetch_jobkorea(job: JobLink) -> str:
+def fetch_jobkorea(job: JobLink) -> tuple[str | None, str, str | None]:
+    """(회사 이름, 본문, 잘림 안내)를 반환한다. 이름을 못 찾으면 None."""
     try:
         with requests.get(
             job.url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=False, stream=True
@@ -53,7 +56,7 @@ def fetch_jobkorea(job: JobLink) -> str:
     return parse_jobkorea(content.decode("utf-8", "replace"))
 
 
-def parse_jobkorea(page: str) -> str:
+def parse_jobkorea(page: str) -> tuple[str | None, str, str | None]:
     try:
         data = "".join(json.loads(chunk) for chunk in _CHUNK.findall(page)).encode()
     except ValueError:
@@ -64,8 +67,15 @@ def parse_jobkorea(page: str) -> str:
         block = data[start : start + int(match[1], 16)].decode("utf-8", "replace")
         sections = _sections(_lines(block))
         if sections:
-            return clean_job(sections)[0]
+            return (_company(page), *clean_job(sections))
     raise JobReadError
+
+
+def _company(page: str) -> str | None:
+    """제목 형식: "회사 채용 - 공고명 | 잡코리아"."""
+    title = _TITLE.search(page)
+    name, separator, _ = html.unescape(title[1] if title else "").partition(" 채용 - ")
+    return name.strip() or None if separator else None
 
 
 def _lines(block: str) -> list[str]:

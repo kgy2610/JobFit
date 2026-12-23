@@ -5,6 +5,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JobFit</title>
+  <style>
+    body { max-width: 760px; margin: 0 auto; padding: 16px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1f2328; }
+    h2 { margin-top: 32px; border-bottom: 1px solid #d0d7de; padding-bottom: 4px; }
+    input[type=text], input[type=password], textarea { font: inherit; padding: 4px 8px; }
+    textarea { width: 100%; box-sizing: border-box; }
+    button { font: inherit; padding: 4px 12px; }
+    li { margin-bottom: 6px; }
+    .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 0 16px; margin: 16px 0; }
+    .rate { font-size: 28px; font-weight: 700; }
+    .evidence { color: #59636e; font-size: 14px; }
+    .weak { color: #9a6700; font-weight: 700; }
+  </style>
 </head>
 <body>
   <h1>JobFit</h1>
@@ -41,6 +53,24 @@
       <summary>Claude에 보낸 글 (가린 뒤)</summary>
       <pre id="upload-text" style="white-space: pre-wrap"></pre>
     </details>
+  </section>
+
+  <h2>공고 비교</h2>
+  <p>잡코리아 공고 링크를 한 줄에 하나씩, 최대 5개 입력하세요. 이미지 공고와 사람인은 아직 읽지 못합니다.</p>
+  <form id="job-form">
+    <label for="job-links">공고 링크</label>
+    <textarea id="job-links" rows="5" required></textarea>
+    <button type="submit">비교하기</button>
+  </form>
+  <p id="job-status" role="status"></p>
+  <ul id="job-errors"></ul>
+
+  <section id="results" hidden>
+    <h2>비교 결과</h2>
+    <p>포트폴리오에 근거 문장이 있는지만 확인하며 실력을 평가하지 않습니다. 일치율은 필수 2점, 우대 1점으로 계산합니다.</p>
+    <div id="company-list"></div>
+    <h3>공통으로 부족한 기술</h3>
+    <ul id="missing-summary"></ul>
   </section>
   <script>
     const form = document.getElementById("access-form");
@@ -112,6 +142,104 @@
       uploadText.textContent = body.text;
       renderSkills();
       review.hidden = false;
+    });
+
+    const jobForm = document.getElementById("job-form");
+    const jobStatus = document.getElementById("job-status");
+    const jobErrors = document.getElementById("job-errors");
+    const results = document.getElementById("results");
+    const TYPE = { required: "필수", preferred: "우대" };
+
+    // 모델과 사이트에서 온 글은 textContent로만 넣는다.
+    function resultList(title, items, describe) {
+      const list = element("ul", {});
+      list.append(...items.map((skill) => {
+        const item = element("li", { textContent: `${skill.name} (${TYPE[skill.type]})` });
+        const detail = describe && describe(skill);
+        if (detail) item.append(detail);
+        return item;
+      }));
+      if (!items.length) list.append(element("li", { textContent: "없음" }));
+      return [element("h4", { textContent: title }), list];
+    }
+
+    function renderResults(data) {
+      document.getElementById("company-list").replaceChildren(...data.companies.map((company) => {
+        const card = element("div", { className: "card" });
+        card.append(element("h3", { textContent: company.label }));
+        if (company.excluded_reason) {
+          card.append(element("p", { textContent: company.excluded_reason }));
+          return card;
+        }
+        card.append(element("p", { className: "rate", textContent: `일치율 ${company.rate}%` }));
+        card.append(
+          ...resultList("준비된 기술", company.matched),
+          ...resultList("부족한 기술", company.missing, (skill) =>
+            element("div", { className: "evidence", textContent: `공고: ${skill.evidence}` })),
+          ...resultList("이력서에 강조할 기술", company.highlights, (skill) => {
+            const line = element("div", { className: "evidence", textContent: `내 포트폴리오: ${skill.evidence}` });
+            if (skill.evidence_status === "weak") {
+              line.append(element("span", { className: "weak", textContent: " 근거 약함" }));
+            }
+            return line;
+          }),
+        );
+        return card;
+      }));
+      const summary = data.missing_summary.map((entry) =>
+        element("li", { textContent: `${entry.name}: ${entry.count}곳` }));
+      document.getElementById("missing-summary").replaceChildren(
+        ...(summary.length ? summary : [element("li", { textContent: "없음" })]));
+      results.hidden = false;
+    }
+
+    async function post(url, fields) {
+      const data = new FormData(form);  // 비밀번호와 CSRF 토큰
+      Object.entries(fields).forEach(([key, value]) => data.set(key, value));
+      try {
+        const res = await fetch(url, { method: "POST", body: data });
+        if (res.status === 403) return { error: "위의 접속 비밀번호를 확인해 주세요.", stop: true };
+        return await res.json();
+      } catch {
+        return { error: "요청에 실패했습니다." };
+      }
+    }
+
+    jobForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      results.hidden = true;
+      jobErrors.replaceChildren();
+      const lines = document.getElementById("job-links").value.split("\n").map((line) => line.trim());
+      const links = [...new Set(lines.filter(Boolean))];
+      const mine = skills.filter((skill) => skill.name.trim());
+      if (!mine.length) { jobStatus.textContent = "먼저 포트폴리오를 올려 기술을 확인해 주세요."; return; }
+      if (!links.length || links.length > 5) { jobStatus.textContent = "링크는 1개에서 5개까지 입력해 주세요."; return; }
+
+      const button = jobForm.querySelector("button");
+      button.disabled = true;  // 중복 호출 방지
+      const companies = [];
+      for (const [index, link] of links.entries()) {
+        jobStatus.textContent = `${index + 1}/${links.length} 공고를 읽는 중입니다.`;
+        const body = await post("{% url 'job_analyze' %}", { link });
+        if (body.stop) { jobStatus.textContent = body.error; button.disabled = false; return; }
+        if (body.error) {
+          jobErrors.append(element("li", { textContent: `${index + 1}번째 링크: ${body.error}` }));
+          continue;
+        }
+        if (body.notice) jobErrors.append(element("li", { textContent: `${index + 1}번째 링크: ${body.notice}` }));
+        companies.push({ label: body.label || `공고 ${index + 1}`, skills: body.skills });
+      }
+      if (!companies.length) {
+        jobStatus.textContent = "비교할 수 있는 공고가 없습니다.";
+      } else {
+        const body = await post("{% url 'compare' %}", {
+          portfolio_skills: JSON.stringify(mine),
+          companies: JSON.stringify(companies),
+        });
+        jobStatus.textContent = body.error || "비교를 마쳤습니다.";
+        if (!body.error) renderResults(body);
+      }
+      button.disabled = false;
     });
   </script>
 </body>
