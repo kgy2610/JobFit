@@ -25,14 +25,18 @@ def make_page(body):
     scripts = "".join(
         f"<script>self.__next_f.push([1,{json.dumps(part)}])</script>" for part in (data[:half], data[half:])
     )
-    return f"<html><body>{scripts}</body></html>"
+    return f"<html><head><title>지어낸 &amp; 회사 채용 - 개발자 | 잡코리아</title></head><body>{scripts}</body></html>"
 
 
 class ParseTests(SimpleTestCase):
     def test_keeps_only_the_three_sections(self):
         self.assertEqual(
             parse_jobkorea(make_page(BODY)),
-            "[주요 업무]\n- Django API 개발\n- 복지 서비스 운영\n[자격 요건]\nPython 가능자\n■ 우대사항\nAWS 경험",
+            (
+                "지어낸 & 회사",
+                "[주요 업무]\n- Django API 개발\n- 복지 서비스 운영\n[자격 요건]\nPython 가능자\n■ 우대사항\nAWS 경험",
+                None,
+            ),
         )
 
     def test_page_without_sections_is_error(self):
@@ -58,7 +62,7 @@ class FetchTests(SimpleTestCase):
 
     def test_requests_only_built_url_with_own_name_and_no_redirect(self):
         with self.respond(content=make_page(BODY).encode()) as get:
-            self.assertIn("Django", fetch_jobkorea(self.job))
+            self.assertIn("Django", fetch_jobkorea(self.job)[1])
         get.assert_called_once_with(
             "https://www.jobkorea.co.kr/Recruit/GI_Read/1",
             headers={"User-Agent": "JobFit/0.1"},
