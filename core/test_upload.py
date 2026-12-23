@@ -35,10 +35,20 @@ class UploadTests(SimpleTestCase):
             data["portfolio"] = SimpleUploadedFile(filename, content, "application/pdf")
         return self.client.post("/portfolio/upload", data)
 
-    def test_returns_masked_text(self):
-        res = self.post(make_pdf("Gildong Hong", "gil@example.com 010-1234-5678", "Built API with Django"))
+    def test_sends_only_masked_text_and_returns_skills(self):
+        skills = [{"name": "Django", "evidence": "Built API with Django", "evidence_status": "confirmed"}]
+        with mock.patch("core.views.analyze", return_value=(skills, "안내")) as analyze:
+            res = self.post(make_pdf("Gildong Hong", "gil@example.com 010-1234-5678", "Built API with Django"))
+        masked = "[이름]\n[이메일] [전화번호]\nBuilt API with Django"
+        analyze.assert_called_once_with(masked)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json(), {"text": "[이름]\n[이메일] [전화번호]\nBuilt API with Django", "notice": None})
+        self.assertEqual(res.json(), {"skills": skills, "text": masked, "notice": "안내"})
+
+    def test_extraction_failure_is_502(self):
+        with mock.patch("core.views.analyze", side_effect=RuntimeError("secret text")):
+            res = self.post(make_pdf("x"))
+        self.assertEqual(res.status_code, 502)
+        self.assertNotIn("secret", res.json()["error"])
 
     def test_wrong_password_does_not_read_file(self):
         with mock.patch("core.views.extract_text") as extract:
@@ -51,7 +61,8 @@ class UploadTests(SimpleTestCase):
         self.assertTrue(res.json()["error"])
 
     def test_large_file_stays_in_memory(self):
-        with mock.patch("core.views.extract_text", return_value="text") as extract:
+        with mock.patch("core.views.extract_text", return_value="text") as extract, \
+                mock.patch("core.views.analyze", return_value=([], None)):
             self.assertEqual(self.post(b"0" * 3_000_000).status_code, 200)
         self.assertIsInstance(extract.call_args.args[0], InMemoryUploadedFile)
 
@@ -74,3 +85,5 @@ class UploadTests(SimpleTestCase):
         self.assertIn('name="portfolio"', html)
         self.assertIn('name="name"', html)
         self.assertIn("완전하지", html)
+        for element in ('id="skill-list"', 'id="add-skill-form"', "근거 약함"):
+            self.assertIn(element, html)

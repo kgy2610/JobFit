@@ -42,6 +42,20 @@ class MaskTests(SimpleTestCase):
         self.check("홍길동 / 홍 길 동", "[이름] / [이름]")
         self.check("GILDONG Hong", "[이름]", name="Gildong Hong")
 
+    def test_link(self):
+        for link in (
+            "https://www.notion.so/abc123?pvs=4", "http://localhost:8000/x", "www.example.com",
+            "github.com/someone", "someone.github.io", "velog.io/@someone", "linkedin.com/in/someone",
+            "myname.dev/portfolio",
+        ):
+            self.check(f"링크 {link} 끝", "링크 [링크] 끝")
+        self.check("(github.com/someone)에서", "([링크])에서")
+        self.check("저장소는 github.com.", "저장소는 [링크].")
+
+    def test_keeps_technology_names_with_dots(self):
+        for text in ("Node.js, Vue.js, ASP.NET 사용", "Socket.IO/WebSocket 구현", "Django/DRF"):
+            self.check(text, text)
+
     def test_keeps_ordinary_portfolio_text(self):
         for text in (
             "2023.03 - 2024.02 쇼핑몰 프로젝트",

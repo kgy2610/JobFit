@@ -9,6 +9,7 @@ from core.access import require_access
 from core.cleaning import clean_portfolio
 from core.masking import mask
 from core.pdf import PdfError, extract_text
+from core.portfolio import analyze
 
 MAX_REQUEST_BYTES = 4_500_000  # Vercel 요청 본문 한도
 
@@ -48,8 +49,13 @@ def portfolio_upload(request):
     except PdfError:
         return _error("텍스트를 읽을 수 없는 파일입니다. 텍스트 형식 PDF를 올려 주세요.", 400)
     # 먼저 가리고 자른다. 순서가 바뀌면 이메일이 반쯤 남을 수 있다.
-    text, notice = clean_portfolio(mask(text, name))
-    return JsonResponse({"text": text, "notice": notice})
+    text, cut_notice = clean_portfolio(mask(text, name))
+    try:
+        skills, nli_notice = analyze(text)
+    except Exception:  # 원문이 섞일 수 있어 로그에 남기지 않는다.
+        return _error("기술 추출에 실패했습니다. 잠시 후 다시 시도해 주세요.", 502)
+    notice = " ".join(n for n in (cut_notice, nli_notice) if n) or None
+    return JsonResponse({"skills": skills, "text": text, "notice": notice})
 
 
 def _error(message, status):
