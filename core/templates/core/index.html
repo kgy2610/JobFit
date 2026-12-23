@@ -15,6 +15,19 @@
     <button type="submit">확인</button>
   </form>
   <p id="access-result" role="status"></p>
+
+  <h2>포트폴리오 업로드</h2>
+  <p>이메일, 전화번호, 주소, 입력한 이름을 가립니다. 마스킹은 완전하지 않으니 결과를 확인해 주세요.</p>
+  <form id="upload-form" method="post" action="{% url 'portfolio_upload' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="name">가릴 이름</label>
+    <input id="name" name="name" type="text" minlength="2" autocomplete="off" required>
+    <label for="portfolio">PDF (4.5MB 이하)</label>
+    <input id="portfolio" name="portfolio" type="file" accept="application/pdf,.pdf" required>
+    <button type="submit">올리기</button>
+  </form>
+  <p id="upload-status" role="status"></p>
+  <pre id="upload-text" style="white-space: pre-wrap"></pre>
   <script>
     const form = document.getElementById("access-form");
     const result = document.getElementById("access-result");
@@ -22,6 +35,29 @@
       event.preventDefault();
       const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
       result.textContent = res.ok ? "확인되었습니다." : "비밀번호가 틀렸습니다.";
+    });
+
+    const uploadForm = document.getElementById("upload-form");
+    const uploadStatus = document.getElementById("upload-status");
+    const uploadText = document.getElementById("upload-text");
+    uploadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      uploadText.textContent = "";
+      const data = new FormData(uploadForm);
+      if (data.get("portfolio").size > 4400000) {
+        uploadStatus.textContent = "파일은 4.4MB 이하여야 합니다.";
+        return;
+      }
+      data.set("access_password", document.getElementById("access_password").value);
+      uploadStatus.textContent = "처리 중입니다.";
+      const res = await fetch(uploadForm.action, { method: "POST", body: data });
+      if (res.status === 403) {
+        uploadStatus.textContent = "위의 접속 비밀번호를 확인해 주세요.";
+        return;
+      }
+      const body = await res.json().catch(() => ({ error: "업로드에 실패했습니다." }));
+      uploadStatus.textContent = body.error || body.notice || "가린 결과입니다.";
+      uploadText.textContent = body.text || "";
     });
   </script>
 </body>
