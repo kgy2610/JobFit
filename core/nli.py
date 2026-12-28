@@ -4,7 +4,7 @@ from functools import lru_cache
 
 MODEL = "pongjin/roberta_with_kornli"
 HYPOTHESIS = "작성자는 {skill}(으)로 기능을 구현했다."
-THRESHOLD = 0.5  # 임시값. 라벨 데이터 평가 후 정한다.
+THRESHOLD = 0.5  # docs/근거판정_비교결과.md
 NOTICE = "NLI 모델을 사용할 수 없어 근거 판정을 건너뛰었습니다."
 
 

@@ -1,0 +1,31 @@
+﻿skill,evidence,label
+Django,Django ORM으로 주문 조회 화면의 N+1 문제를 해결했습니다.,o
+MongoDB,MongoDB 대신 MySQL을 선택해 게시판을 만들었습니다.,x
+React,React와 상태 관리를 이용해 장바구니 화면을 만들었습니다.,o
+Kafka,Kafka는 도입 후보였지만 일정상 제외했습니다.,x
+Flask,"기술 스택: Python, Flask, SQLite",o
+Java,JavaScript로 입력값 검증 기능을 작성했습니다.,x
+Nginx,Nginx 리버스 프록시를 설정해 서비스를 배포했습니다.,o
+TypeScript,앞으로 TypeScript를 적용해 리팩터링하고 싶습니다.,x
+Redis,Redis로 로그인 실패 횟수를 관리했습니다.,o
+Spring,팀원이 Spring으로 만든 API를 화면에서 호출했습니다.,x
+Docker,Dockerfile을 작성해 개발 환경을 통일했습니다.,o
+AWS,AWS 자격증 취득을 목표로 공부하고 있습니다.,x
+MySQL,MySQL 인덱스를 추가해 검색 시간을 줄였습니다.,o
+GraphQL,GraphQL 세미나에 참석했습니다.,x
+Python,Python 스크립트로 매일 수집하는 작업을 자동화했습니다.,o
+Kubernetes,서버가 늘어나면 Kubernetes가 필요할 것 같습니다.,x
+Git,Git 브랜치 전략을 정하고 PR로 코드 리뷰를 했습니다.,o
+Vue,Vue를 써 본 적은 없지만 문서를 읽었습니다.,x
+Figma,Figma로 전체 화면 시안을 제작했습니다.,o
+TensorFlow,TensorFlow 공식 튜토리얼 영상을 시청했습니다.,x
+Jenkins,Jenkins 파이프라인을 구성해 테스트를 자동 실행했습니다.,o
+C++,C++ 과목을 수강했습니다.,o
+Elasticsearch,상품 검색 기능에 Elasticsearch를 연동했습니다.,o
+Firebase,Firebase 사용을 중단하고 직접 만든 서버로 옮겼습니다.,x
+JWT,JWT 기반 인증을 붙여 로그인 API를 완성했습니다.,o
+Linux,Linux 환경에 익숙한 개발자가 되겠습니다.,x
+Pandas,담당 역할: Pandas를 이용한 매출 데이터 집계,o
+Swift,Swift 개발자와 API 명세를 맞췄습니다.,x
+FastAPI,추천 결과를 내려주는 FastAPI 서버를 운영했습니다.,o
+PostgreSQL,PostgreSQL 도입을 제안했으나 채택되지 않았습니다.,x

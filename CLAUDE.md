@@ -8,7 +8,7 @@
 ## 스택 (확정)
 - Django(Template + HTML/CSS + JavaScript), DB 없음 (서버에 개인정보 저장 금지)
 - AI: 기술 추출은 Claude API. 기본 모델 claude-haiku-5-5, 비교용 claude-sonnet-5-5
-- 근거 판정: Hugging Face 한국어 NLI 모델(후보 pongjin/roberta_with_kornli), CPU 추론. 가설 문구는 "작성자는 {기술}(으)로 기능을 구현했다." 기준값은 라벨 데이터로 정하며 아직 미정(후보 0.4~0.7). 모델 로딩에 실패하면 이 단계를 건너뛰고 안내를 표시한다 (`docs/NLI_선정이유.md`)
+- 근거 판정: Hugging Face 한국어 NLI 모델(후보 pongjin/roberta_with_kornli), CPU 추론. 가설 문구는 "작성자는 {기술}(으)로 기능을 구현했다." 기준값은 0.5 (`docs/근거판정_비교결과.md`). 모델 로딩에 실패하면 이 단계를 건너뛰고 안내를 표시한다 (`docs/NLI_선정이유.md`)
 - PDF: pdfplumber (후보 pypdf) / 이미지: Pillow / 결과 이미지: html-to-image (후보 html2canvas)
 - 공고 읽기: requests + BeautifulSoup. 잡코리아는 본문 글자, 사람인은 본문 이미지
 - 배포: Vercel (Hobby, Python 3.12 이상, 요청 본문 4.5MB, 함수 500MB, 최대 300초). 대안 Render. NLI가 이 한도 안에 올라가는지는 확인 안 됨: 개발 초기에 측정하고, 안 되면 Claude 재확인으로 대체하거나 배포 환경을 바꾼다.
@@ -51,5 +51,5 @@
 - 점검: `python manage.py check`, `python manage.py makemigrations`("No changes detected"여야 한다)
 
 ## 미정 (임의로 정하지 말 것)
-- NLI 기준값(임시 0.5), `max_tokens`(임시: 추출 4000, 전사 8000)
+- `max_tokens`(임시: 추출 4000, 전사 8000)
 - 위 항목은 `docs/SPEC.md`에 사용자와 함께 정한 뒤 구현한다. 일치율 식, JSON 스키마, 별칭 사전, 내보내기 형식, 이미지 공고 검증, 이미지 입력 방식(세로 분할)은 `docs/SPEC.md`를 따른다.
