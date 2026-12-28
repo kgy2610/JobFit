@@ -53,4 +53,39 @@ Django 코드가 있는 `feat/deploy`를 push해 Preview를 만들었다. 코드
 확인 안 됨. 기본 `User-Agent`(`python-requests`)가 걸러진 것으로 추정한다.
 
 ### 조치
-브라우저로 위장하지 않고 `User-Agent: JobFit/0.1`로 서비스 이름을 밝혀 요청하니 본문이 왔다. 읽지 못하면 캡처 이미지 입력을 안내한다. 상태 코드만으로는 차단을 알 수 없어, 본문 제목이 없으면 실패로 처리한다. 배포 서버에서의 접속은 확인하지 못했다.
+브라우저로 위장하지 않고 `User-Agent: JobFit/0.1`로 서비스 이름을 밝혀 요청하니 본문이 왔다. 읽지 못하면 캡처 이미지 입력을 안내한다. 상태 코드만으로는 차단을 알 수 없어, 본문 제목이 없으면 실패로 처리한다. 이후 배포 서버(Preview)에서 잡코리아 공고 3건이 읽히는 것을 확인했다.
+
+## 4. Preview에서 기술 추출이 502 (TypeError)로 실패함 (2026-12-23)
+
+### 증상
+PDF를 올리면 "기술 추출에 실패했습니다"와 `(TypeError)`가 표시되었다.
+
+### 원인
+Vercel Preview 환경에 `ANTHROPIC_API_KEY`가 없었다.
+
+### 조치
+Vercel 환경변수에 키를 추가했다.
+
+## 5. 처리하지 않은 예외의 메시지가 로그에 남음 (2026-12-28)
+
+### 증상
+비저장 검증 테스트에서, 예상하지 못한 예외가 나면 예외 메시지가 Django 로그에 남는 것을 확인했다. 메시지에는 입력 내용이 섞일 수 있다.
+
+### 원인
+처리하지 않은 예외는 Django가 메시지와 함께 기록한다.
+
+### 조치
+`hide_errors` 데코레이터로 예외를 받아 종류 이름만 기록하고 500 JSON을 돌려준다(`core/views.py`). `core/test_no_storage.py`로 확인한다.
+
+## 6. 로컬 실행이 ALLOWED_HOSTS 오류로 멈춤 (2026-12-28)
+
+### 증상
+```
+CommandError: You must set settings.ALLOWED_HOSTS if DEBUG is False.
+```
+
+### 원인
+`.env`의 `DEBUG`가 `True`가 아니었다. `.env.example`의 기본값은 `False`다.
+
+### 조치
+로컬 `.env`에 `DEBUG=True`를 넣는다. README 실행 방법에 적었다.

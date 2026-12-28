@@ -51,5 +51,5 @@
 - 점검: `python manage.py check`, `python manage.py makemigrations`("No changes detected"여야 한다)
 
 ## 미정 (임의로 정하지 말 것)
-- NLI 기준값, `max_tokens`, 이미지 공고 입력 방식(전체/세로 분할/윗부분)
-- 위 항목은 `docs/SPEC.md`에 사용자와 함께 정한 뒤 구현한다. 일치율 식, JSON 스키마, 별칭 사전, 내보내기 형식, 이미지 공고 검증은 `docs/SPEC.md`를 따른다.
+- NLI 기준값(임시 0.5), `max_tokens`(임시: 추출 4000, 전사 8000)
+- 위 항목은 `docs/SPEC.md`에 사용자와 함께 정한 뒤 구현한다. 일치율 식, JSON 스키마, 별칭 사전, 내보내기 형식, 이미지 공고 검증, 이미지 입력 방식(세로 분할)은 `docs/SPEC.md`를 따른다.

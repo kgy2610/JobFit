@@ -46,7 +46,7 @@ Python 3.12 이상 (개발 환경은 3.14.6, Django 5.2.20에서 확인).
 python -m venv .venv
 .venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # DJANGO_SECRET_KEY 등을 채운다
+cp .env.example .env          # DJANGO_SECRET_KEY 등을 채우고, 로컬에서는 DEBUG=True
 python manage.py runserver
 ```
 
