@@ -33,6 +33,19 @@ def access_check(request):
     return JsonResponse({"ok": True})
 
 
+def hide_errors(view):
+    """처리하지 않은 예외를 Django가 기록하면 메시지에 섞인 내용이 로그에 남는다."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        try:
+            return view(request, *args, **kwargs)
+        except Exception as error:
+            logger.error("%s failed: %s", view.__name__, type(error).__name__)
+            return _error("처리 중 오류가 났습니다. 잠시 후 다시 시도해 주세요.", 500)
+
+    return wrapper
+
+
 def limit_size(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -44,6 +57,7 @@ def limit_size(view):
 
 
 @require_POST
+@hide_errors
 @limit_size
 @require_access
 def portfolio_upload(request):
@@ -68,6 +82,7 @@ def portfolio_upload(request):
 
 
 @require_POST
+@hide_errors
 @limit_size
 @require_access
 def job_analyze(request):
@@ -86,6 +101,7 @@ def job_analyze(request):
 
 
 @require_POST
+@hide_errors
 @limit_size
 @require_access
 def compare_results(request):
