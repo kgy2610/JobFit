@@ -8,6 +8,9 @@ const STATUS = { confirmed: "근거 확인됨", weak: "근거 약함", unchecked
 const TYPE = { required: "필수", preferred: "우대" };
 let skills = [];
 let links = [];
+let captures = [];  // 캡처로 추가한 공고: {label, skills, from_image}
+let images = [];    // 아직 읽지 않은 캡처 이미지
+const MAX_POSTINGS = 5;
 let hasResult = false;
 let current = 1;
 
@@ -147,17 +150,23 @@ function showReview() {
 }
 
 function renderLinks() {
-  $("link-list").replaceChildren(...links.map((link, index) => {
+  const item = (text, array, index) => {
     const remove = element("button", { type: "button", textContent: "삭제" });
     remove.addEventListener("click", () => {
-      links.splice(index, 1);
+      array.splice(index, 1);
       $("link-status").textContent = "";
       resetResult();
       renderLinks();
     });
-    return element("li", {}, element("div", {}, element("span", { textContent: link }), remove));
-  }));
+    return element("li", {}, element("div", {}, element("span", { textContent: text }), remove));
+  };
+  $("link-list").replaceChildren(
+    ...links.map((link, index) => item(link, links, index)),
+    ...captures.map((posting, index) => item(`${posting.label} (캡처 이미지)`, captures, index)),
+  );
 }
+
+const isFull = () => links.length + captures.length >= MAX_POSTINGS;
 
 // 입력한 링크를 목록에 넣는다. 넣지 못하면 이유를 보이고 false.
 function addLink() {
@@ -167,7 +176,7 @@ function addLink() {
   status.textContent = "";
   if (!link) return true;
   if (links.includes(link)) { status.textContent = "이미 추가한 링크입니다."; return false; }
-  if (links.length >= 5) { status.textContent = "링크는 5개까지 추가할 수 있습니다."; return false; }
+  if (isFull()) { status.textContent = "공고는 5개까지 추가할 수 있습니다."; return false; }
   links.push(link);
   input.value = "";
   resetResult();
@@ -178,6 +187,111 @@ function addLink() {
 $("add-link-form").addEventListener("submit", (event) => {
   event.preventDefault();
   addLink();
+});
+
+function renderImages() {
+  $("capture-images").replaceChildren(...images.map((image, index) => {
+    const remove = element("button", { type: "button", textContent: "삭제" });
+    remove.addEventListener("click", () => {
+      URL.revokeObjectURL(images.splice(index, 1)[0].url);
+      renderImages();
+    });
+    return element("li", {}, element("img", { src: image.url, alt: `캡처 ${index + 1}` }), remove);
+  }));
+}
+
+function addImages(files) {
+  const added = [...files].filter((file) => file.type.startsWith("image/"));
+  if (!added.length) return;
+  images.push(...added.map((file) => ({ file, url: URL.createObjectURL(file) })));
+  $("capture-confirm").hidden = true;  // 이미지가 바뀌면 다시 읽는다.
+  $("capture-status").textContent = "";
+  renderImages();
+}
+
+$("capture-files").addEventListener("change", (event) => {
+  addImages(event.target.files);
+  event.target.value = "";
+});
+document.addEventListener("paste", (event) => {
+  if (current !== 3 || !event.clipboardData.files.length) return;  // 글자 붙여넣기는 그대로 둔다.
+  event.preventDefault();
+  $("capture").open = true;
+  addImages(event.clipboardData.files);
+});
+$("capture").addEventListener("dragover", (event) => event.preventDefault());
+$("capture").addEventListener("drop", (event) => {
+  event.preventDefault();
+  addImages(event.dataTransfer.files);
+});
+
+// 긴 캡처는 그대로 보내면 줄어들어 글자가 뭉개진다. 가로 1200px 이하, 세로 1600px 조각(80px 겹침)으로 나눈다.
+async function slices(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / bitmap.width);
+  const width = Math.round(bitmap.width * scale);
+  const height = Math.round(bitmap.height * scale);
+  const parts = [];
+  for (let y = 0; ; y += 1520) {
+    const canvas = element("canvas", { width, height: Math.min(1600, height - y) });
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff";  // 투명한 배경은 JPEG에서 검게 된다.
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, -y, width, height);
+    parts.push(await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9)));
+    if (y + 1600 >= height || parts.length > 8) return parts;
+  }
+}
+
+$("capture-read").addEventListener("click", async () => {
+  const status = $("capture-status");
+  if (!images.length) { status.textContent = "캡처 이미지를 먼저 추가해 주세요."; return; }
+  const button = $("capture-read");
+  button.disabled = true;
+  try {
+    const parts = [];
+    for (const image of images) parts.push(...await slices(image.file));
+    if (parts.length > 8) { status.textContent = "이미지가 너무 깁니다. 자격요건과 우대사항 부분만 캡처해 주세요."; return; }
+    if (parts.reduce((sum, part) => sum + part.size, 0) > 4400000) {
+      status.textContent = "이미지 용량이 너무 큽니다. 필요한 부분만 캡처해 주세요.";
+      return;
+    }
+    const data = new FormData();
+    parts.forEach((part, index) => data.append("image", part, `${index}.jpg`));
+    status.textContent = "글자를 읽는 중입니다.";
+    const body = await post("{% url 'job_transcribe' %}", data);
+    if (!body.text) { status.textContent = body.error || "읽지 못했습니다."; return; }
+    status.textContent = "";
+    $("capture-text").value = body.text;
+    $("capture-confirm").hidden = false;
+  } catch {
+    status.textContent = "이미지를 열 수 없습니다.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("capture-add").addEventListener("click", async () => {
+  const status = $("capture-status");
+  const label = $("capture-label").value.trim();
+  if (!label) { status.textContent = "회사 이름을 적어 주세요."; return; }
+  if (isFull()) { status.textContent = "공고는 5개까지 추가할 수 있습니다."; return; }
+  const button = $("capture-add");
+  button.disabled = true;
+  status.textContent = "기술을 추출하는 중입니다.";
+  const body = await post("{% url 'job_analyze_text' %}", formData({ text: $("capture-text").value }));
+  button.disabled = false;
+  if (!body.skills) { status.textContent = body.error || "추출하지 못했습니다."; return; }
+  captures.push({ label, skills: body.skills, from_image: true });
+  status.textContent = body.notice || "공고를 추가했습니다.";
+  images.forEach((image) => URL.revokeObjectURL(image.url));
+  images = [];
+  renderImages();
+  $("capture-label").value = "";
+  $("capture-text").value = "";
+  $("capture-confirm").hidden = true;
+  resetResult();
+  renderLinks();
 });
 
 function skillItems(title, items, describe) {
@@ -193,6 +307,7 @@ function skillItems(title, items, describe) {
 
 function companyCard(company) {
   const card = element("div", { className: "card" }, element("h3", { textContent: company.label }));
+  if (company.from_image) card.append(element("span", { className: "badge", textContent: "이미지 전사 기준" }));
   if (company.excluded_reason) {
     card.append(element("p", { textContent: company.excluded_reason }));
     return card;
@@ -231,7 +346,7 @@ jobForm.addEventListener("submit", async (event) => {
   if (!addLink()) return;  // 입력칸에 남은 링크도 함께 비교한다.
   const mine = skills.filter((skill) => skill.included && skill.name.trim());
   if (!mine.length) { status.textContent = "비교할 내 기술을 하나 이상 선택해 주세요."; return; }
-  if (!links.length) { status.textContent = "공고 링크를 하나 이상 추가해 주세요."; return; }
+  if (!links.length && !captures.length) { status.textContent = "공고를 하나 이상 추가해 주세요."; return; }
 
   const button = jobForm.querySelector("button");
   button.disabled = true;  // 중복 호출 방지
@@ -244,6 +359,7 @@ jobForm.addEventListener("submit", async (event) => {
     if (body.notice) addError(`${index + 1}번째 링크: ${body.notice}`);
     companies.push({ label: body.label || `공고 ${index + 1}`, skills: body.skills });
   }
+  companies.push(...captures);
   if (!companies.length) {
     status.textContent = "비교할 수 있는 공고가 없습니다.";
   } else {
@@ -253,6 +369,7 @@ jobForm.addEventListener("submit", async (event) => {
     }));
     status.textContent = body.error || "";
     if (!body.error) {
+      body.companies.forEach((company, index) => { company.from_image = companies[index].from_image; });
       renderResults(body);
       hasResult = true;
       if (current === 3) goTo(4);

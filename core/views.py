@@ -1,4 +1,5 @@
 # core/views.py
+import io
 import json
 import logging
 from functools import wraps
@@ -6,9 +7,10 @@ from functools import wraps
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
+from PIL import Image
 
 from core.access import require_access
-from core.cleaning import clean_portfolio
+from core.cleaning import clean_job, clean_portfolio
 from core.compare import compare
 from core.extract import TYPES
 from core.job import analyze_job
@@ -17,10 +19,14 @@ from core.jobkorea import JobReadError, fetch_jobkorea
 from core.masking import mask
 from core.pdf import PdfError, extract_text
 from core.portfolio import analyze
+from core.transcribe import transcribe
 
 logger = logging.getLogger(__name__)
 MAX_REQUEST_BYTES = 4_500_000  # Vercel 요청 본문 한도
 MAX_COMPANIES = 5
+MAX_IMAGES = 8  # 공고 하나를 나눈 조각 수
+MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT = 1200, 1600  # 화면에서 이 크기로 잘라 보낸다.
+IMAGE_TYPES = {"JPEG": "image/jpeg", "PNG": "image/png"}
 
 
 def index(request):
@@ -98,6 +104,55 @@ def job_analyze(request):
     except Exception as error:
         return _extraction_error("job", error)
     return JsonResponse({"label": label, "skills": skills, "notice": notice})
+
+
+@require_POST
+@hide_errors
+@limit_size
+@require_access
+def job_transcribe(request):
+    files = request.FILES.getlist("image")
+    images = [_read_image(file) for file in files[:MAX_IMAGES]]
+    if not images or len(files) > MAX_IMAGES or None in images:
+        return _error(f"JPG 또는 PNG 이미지를 올려 주세요. 긴 이미지는 최대 {MAX_IMAGES}조각까지입니다.", 400)
+    try:
+        text = transcribe(images)
+    except Exception as error:
+        return _extraction_error("image", error)
+    if not text:
+        return _error("이미지에서 글자를 찾지 못했습니다.", 400)
+    return JsonResponse({"text": text})
+
+
+@require_POST
+@hide_errors
+@limit_size
+@require_access
+def job_analyze_text(request):
+    """사용자가 확인한 전사문에서 기술을 추출한다. 근거 검증의 기준도 이 글이다."""
+    text, notice = clean_job(request.POST.get("text", ""))
+    if not text:
+        return _error("공고 글이 비어 있습니다.", 400)
+    try:
+        skills = analyze_job(text)
+    except Exception as error:
+        return _extraction_error("job", error)
+    return JsonResponse({"skills": skills, "notice": notice})
+
+
+def _read_image(file):
+    """(media_type, 내용). 지원하지 않거나 너무 크면 None."""
+    data = file.read()
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            width, height = image.size
+            media_type = IMAGE_TYPES.get(image.format)
+            if not media_type or width > MAX_IMAGE_WIDTH or height > MAX_IMAGE_HEIGHT:
+                return None
+            image.verify()
+    except Exception:
+        return None
+    return media_type, data
 
 
 @require_POST

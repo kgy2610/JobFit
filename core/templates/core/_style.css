@@ -60,6 +60,14 @@ label + .row { margin-top: 0; }
 .links div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .links span { min-width: 0; font-size: 14px; }
 
+#capture { margin-bottom: 16px; }
+#capture-read { margin-top: 12px; }
+#capture-add { margin-top: 12px; width: 100%; }
+.thumbs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0 0; }
+.thumbs li { display: flex; flex-direction: column; gap: 4px; }
+.thumbs img { width: 96px; height: 128px; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 8px; }
+.thumbs button { padding: 2px 8px; font-size: 13px; }
+
 .status:empty { display: none; }
 .status { margin: 16px 0 0; }
 .errors { color: var(--error); padding-left: 20px; }
