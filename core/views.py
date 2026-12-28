@@ -103,7 +103,7 @@ def job_analyze(request):
         skills = analyze_job(text)
     except Exception as error:
         return _extraction_error("job", error)
-    return JsonResponse({"label": label, "skills": skills, "notice": notice})
+    return JsonResponse({"label": label, "skills": skills, "notice": notice, "url": job.url})
 
 
 @require_POST

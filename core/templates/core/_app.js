@@ -306,7 +306,14 @@ function skillItems(title, items, describe) {
 }
 
 function companyCard(company) {
-  const card = element("div", { className: "card" }, element("h3", { textContent: company.label }));
+  const head = element("div", { className: "card-head" }, element("h3", { textContent: company.label }));
+  // 주소는 서버가 공고 번호로 만든 것이다. 새 탭으로 열어야 결과가 남는다. 캡처 공고는 링크가 없다.
+  if (company.url) {
+    head.append(element("a", {
+      className: "apply", href: company.url, target: "_blank", rel: "noopener noreferrer", textContent: "지원하러 가기 >",
+    }));
+  }
+  const card = element("div", { className: "card" }, head);
   if (company.from_image) card.append(element("span", { className: "badge", textContent: "이미지 전사 기준" }));
   if (company.excluded_reason) {
     card.append(element("p", { textContent: company.excluded_reason }));
@@ -357,7 +364,7 @@ jobForm.addEventListener("submit", async (event) => {
     if (body.stop) { status.textContent = body.error; button.disabled = false; return; }
     if (body.error) { addError(`${index + 1}번째 링크: ${body.error}`); continue; }
     if (body.notice) addError(`${index + 1}번째 링크: ${body.notice}`);
-    companies.push({ label: body.label || `공고 ${index + 1}`, skills: body.skills });
+    companies.push({ label: body.label || `공고 ${index + 1}`, skills: body.skills, url: body.url });
   }
   companies.push(...captures);
   if (!companies.length) {
@@ -369,7 +376,10 @@ jobForm.addEventListener("submit", async (event) => {
     }));
     status.textContent = body.error || "";
     if (!body.error) {
-      body.companies.forEach((company, index) => { company.from_image = companies[index].from_image; });
+      body.companies.forEach((company, index) => {
+        company.from_image = companies[index].from_image;
+        company.url = companies[index].url;
+      });
       renderResults(body);
       hasResult = true;
       if (current === 3) goTo(4);

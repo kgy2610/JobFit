@@ -68,6 +68,13 @@ label + .row { margin-top: 0; }
 .thumbs img { width: 96px; height: 128px; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 8px; }
 .thumbs button { padding: 2px 8px; font-size: 13px; }
 
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card-head h3 { min-width: 0; }
+.apply {
+  flex: none; color: var(--bg); background: var(--fg); border-radius: 12px; padding: 6px 14px;
+  font-size: 14px; font-weight: 700; text-decoration: none;
+}
+
 .status:empty { display: none; }
 .status { margin: 16px 0 0; }
 .errors { color: var(--error); padding-left: 20px; }

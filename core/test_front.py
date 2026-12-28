@@ -19,6 +19,10 @@ class FrontTests(SimpleTestCase):
             self.assertIn(part, self.html)
         self.assertNotIn('id="job-links"', self.html)
 
+    def test_result_card_has_apply_link(self):
+        for part in ("지원하러 가기", 'rel: "noopener noreferrer"', 'target: "_blank"'):
+            self.assertIn(part, self.html)
+
     def test_theme_colors_and_inlined_assets(self):
         for part in ("#393e41", "#f6f7eb", "function goTo(", "Spoqa Han Sans Neo"):
             self.assertIn(part, self.html)
