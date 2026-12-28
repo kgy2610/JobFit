@@ -2,7 +2,10 @@
 """기술명의 표기를 통일한다 (docs/SPEC.md 3절 "기술 별칭 사전")."""
 
 ALIASES = {
-    "Spring": ["Spring Boot", "SpringBoot", "Spring Framework", "스프링", "스프링부트"],
+    "Spring": ["Spring Boot", "SpringBoot", "Spring Framework", "스프링", "스프링부트", "Boot"],
+    "전자정부프레임워크": [
+        "전자정부프레임웍", "전자정부 프레임워크", "eGovFrame", "eGovFramework", "전자정부프레임워크(eGovFrame)",
+    ],
     "Java": ["자바"],
     "JavaScript": ["JS", "자바스크립트"],
     "TypeScript": ["TS", "타입스크립트"],
