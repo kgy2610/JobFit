@@ -13,6 +13,7 @@ from unittest import mock
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, override_settings
+from PIL import Image
 
 from core.test_jobkorea import make_page
 from core.test_upload import make_pdf
@@ -81,6 +82,16 @@ class NoStorageTests(SimpleTestCase):
         link = f"https://www.jobkorea.co.kr/Recruit/GI_Read/1?t={SECRET}"
         return self.client.post("/job/analyze", {"access_password": "secret", "link": link})
 
+    def transcribe(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (10, 10)).save(buffer, "JPEG")
+        return self.client.post("/job/transcribe", {
+            "access_password": "secret", "image": SimpleUploadedFile(f"{SECRET}.jpg", buffer.getvalue()),
+        })
+
+    def analyze_text(self):
+        return self.client.post("/job/analyze-text", {"access_password": "secret", "text": f"{SECRET} Django 경험"})
+
     def compare(self):
         skill = {"name": "Django", "evidence": f"{SECRET} Django", "included": True}
         company = {"label": SECRET, "skills": [{"name": "Django", "type": "required", "evidence": SECRET}]}
@@ -97,6 +108,7 @@ class NoStorageTests(SimpleTestCase):
         response = mock.MagicMock(status_code=200)
         response.__enter__.return_value = response
         response.iter_content.return_value = [page]
+        # core.extract와 core.transcribe는 같은 anthropic 모듈을 쓴다.
         with mock.patch("core.extract.anthropic.Anthropic") as anthropic, \
                 mock.patch("core.jobkorea.requests.get", return_value=response), \
                 mock.patch("core.nli.load"), mock.patch("core.nli.entail_prob", return_value=0.9):
@@ -115,6 +127,9 @@ class NoStorageTests(SimpleTestCase):
     def test_success(self):
         def model(**kwargs):
             prompt = kwargs["messages"][0]["content"]
+            if isinstance(prompt, list):
+                block = mock.Mock(type="text", text=SECRET)
+                return mock.Mock(stop_reason="end_turn", content=[block])
             if "Built" in prompt:
                 return model_reply(name="Django", evidence=f"Built {SECRET} API with Django")
             return model_reply(name="Django", type="required", evidence=f"{SECRET} Django 경험")
@@ -124,11 +139,15 @@ class NoStorageTests(SimpleTestCase):
             self.assertIn(SECRET, self.assert_nothing_left(self.upload, 200).json()["text"])
             self.assertEqual(len(self.assert_nothing_left(self.job, 200).json()["skills"]), 1)
             self.assert_nothing_left(self.compare, 200)
+            self.assertEqual(self.assert_nothing_left(self.transcribe, 200).json()["text"], SECRET)
+            self.assert_nothing_left(self.analyze_text, 200)
 
     def test_extraction_error(self):
         with self.outside(RuntimeError(SECRET)):
             self.assert_nothing_left(self.upload, 502)
             self.assert_nothing_left(self.job, 502)
+            self.assert_nothing_left(self.transcribe, 502)
+            self.assert_nothing_left(self.analyze_text, 502)
 
     def test_unexpected_error(self):
         for target, request in (
