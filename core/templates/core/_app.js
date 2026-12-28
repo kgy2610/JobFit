@@ -319,11 +319,12 @@ function companyCard(company) {
     card.append(element("p", { textContent: company.excluded_reason }));
     return card;
   }
+  const level = company.rate <= 40 ? "low" : company.rate <= 80 ? "mid" : "high";
   const fill = element("span", {});
   fill.style.width = `${company.rate}%`;
   card.append(
-    element("p", { className: "rate", textContent: `${company.rate}%` }),
-    element("div", { className: "bar" }, fill),
+    element("p", { className: `rate ${level}`, textContent: `${company.rate}%` }),
+    element("div", { className: `bar ${level}` }, fill),
     ...skillItems("준비된 기술", company.matched),
     ...skillItems("부족한 기술", company.missing, (skill) =>
       element("div", { className: "evidence", textContent: `공고: ${skill.evidence}` })),

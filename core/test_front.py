@@ -23,6 +23,11 @@ class FrontTests(SimpleTestCase):
         for part in ("지원하러 가기", 'rel: "noopener noreferrer"', 'target: "_blank"'):
             self.assertIn(part, self.html)
 
+    def test_rate_is_colored_by_range(self):
+        for part in ('company.rate <= 40 ? "low" : company.rate <= 80 ? "mid" : "high"',
+                     ".low { --rate:", ".mid { --rate:", ".high { --rate:"):
+            self.assertIn(part, self.html)
+
     def test_theme_colors_and_inlined_assets(self):
         for part in ("#393e41", "#f6f7eb", "function goTo(", "Spoqa Han Sans Neo"):
             self.assertIn(part, self.html)

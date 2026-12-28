@@ -91,9 +91,12 @@ details { margin-top: 24px; }
 summary { cursor: pointer; color: var(--sub); }
 pre { white-space: pre-wrap; font: inherit; font-size: 13px; color: var(--sub); }
 
-.rate { font-size: 40px; font-weight: 700; margin: 0; }
+.low { --rate: #ffb3b3; }   /* 0~40% */
+.mid { --rate: #ffe9a3; }   /* 41~80% */
+.high { --rate: #bfe8c0; }  /* 81~100% */
+.rate { font-size: 40px; font-weight: 700; margin: 0; color: var(--rate); }
 .bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.bar span { display: block; height: 100%; background: var(--fg); }
+.bar span { display: block; height: 100%; background: var(--rate); }
 .items { list-style: none; padding: 0; margin: 0; }
 .items li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; }
