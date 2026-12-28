@@ -51,5 +51,5 @@
 - 점검: `python manage.py check`, `python manage.py makemigrations`("No changes detected"여야 한다)
 
 ## 미정 (임의로 정하지 말 것)
-- 일치율 계산식, 응답 JSON 스키마, 기술 별칭 사전, 내보내기 파일 형식, 이미지 공고 검증·입력 방식(전체/세로 분할/윗부분), NLI 기준값
-- 위 항목은 `docs/SPEC.md`에 사용자와 함께 정한 뒤 구현한다.
+- NLI 기준값, `max_tokens`, 이미지 공고 입력 방식(전체/세로 분할/윗부분)
+- 위 항목은 `docs/SPEC.md`에 사용자와 함께 정한 뒤 구현한다. 일치율 식, JSON 스키마, 별칭 사전, 내보내기 형식, 이미지 공고 검증은 `docs/SPEC.md`를 따른다.

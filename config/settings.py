@@ -54,6 +54,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {}  # DB 없음
 
+# 업로드는 메모리에만 둔다 (기본값은 2.5MB를 넘으면 임시 파일을 만든다).
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]
+FILE_UPLOAD_MAX_MEMORY_SIZE = 4_500_000
+
 LANGUAGE_CODE = "ko-kr"
 TIME_ZONE = "Asia/Seoul"
 USE_I18N = True

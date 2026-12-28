@@ -8,24 +8,24 @@
 - [x] develop 브랜치 생성 | develop | 원격에 develop 존재 | 완료(2026-12-22)
 - [x] Django 뼈대, DB 없음 설정(세션·인증·admin 앱 제외) | feat/django-skeleton | `python manage.py check` 통과, `makemigrations`가 필요 없음, README 실행·테스트 방법 작성, CLAUDE.md 명령어 항목 확정 | 완료(2026-12-22). Python 3.14.6 + Django 5.2.20에서 테스트 5개, check, makemigrations 통과. 프로젝트 폴더 `config`, 앱 `core`. `DATABASES = {}`는 Django가 더미 백엔드로 채움. SECRET_KEY는 DEBUG일 때만 대체 값 허용
 - [x] 접속 비밀번호 확인(환경변수 ACCESS_PASSWORD) | feat/access-password | 비밀번호 없이 접근 시 거부, 맞는 값이면 통과, 틀리면 Claude API가 호출되지 않음 (테스트 6개) | 완료(2026-12-22). 요청마다 폼 필드 access_password를 검사(무상태), ACCESS_PASSWORD가 비면 전부 거부, 틀린 횟수 제한은 없음. 화면의 입력창과 POST 시 CSRF 토큰 전송은 업로드 화면 작업에서 처리
-- [ ] 빈 페이지 배포(Vercel) | feat/deploy | 배포 주소에서 접속 비밀번호 화면이 열림 | 진행(2026-12-22): 비밀번호 입력 화면과 테스트 13개 통과까지 완료. 진행(2026-12-23): `feat/deploy` Preview에서 비밀번호 화면과 확인 문구를 확인함, `develop`·`main` 병합 후 Production 확인 대기. Vercel은 manage.py와 WSGI_APPLICATION으로 Django를 인식하므로 vercel.json 불필요(공식 문서). Python 버전 선택, ALLOWED_HOSTS 권장값, 프로덕션 브랜치는 문서에 없어 확인 안 됨. 환경변수 4개는 Vercel 화면에 입력함, ALLOWED_HOSTS는 첫 배포 후 도메인 확인해 추가하고 재배포. 대안은 Render. 무료 플랜 약관상 사용 가능 여부는 확인 안 됨
-- [ ] NLI 배포 가능성 측정 | feat/nli-deploy-check | NLI 포함 구성을 배포해 함수 크기(한도 500MB), 모델 로딩 시간, 메모리, 한 건당 응답 시간이 기록됨 | 안 올라가면 2단계를 Claude 재확인으로 대체하거나 배포 환경을 바꾼다. 개발 초기에 할 것
-- [ ] 사양서 작성 | docs/spec | `docs/SPEC.md`에 JSON 스키마, 일치율 식, 별칭 사전 초안, 내보내기 형식이 있음 (사용자 승인 필요) | 지금 초안에는 NLI 근거 상태(확인됨/약함)와 강조 기술 규칙이 없음. 승인 전까지 구현에 쓰지 말 것
+- [x] 빈 페이지 배포(Vercel) | feat/deploy | 배포 주소에서 접속 비밀번호 화면이 열림 | 진행(2026-12-22): 비밀번호 입력 화면과 테스트 13개 통과까지 완료. 진행(2026-12-23): `feat/deploy` Preview에서 비밀번호 화면과 확인 문구를 확인함, 완료(2026-12-23): PR #7, #8 병합 후 Production(https://job-fit-theta.vercel.app/)에서 비밀번호 화면 확인. 환경변수는 `DJANGO_SECRET_KEY`, `ACCESS_PASSWORD`, `ALLOWED_HOSTS=.vercel.app`, `ANTHROPIC_API_KEY`는 `feat/extract-skills` 때 필요. Vercel은 manage.py와 WSGI_APPLICATION으로 Django를 인식하므로 vercel.json 불필요(공식 문서). Python 버전 선택, ALLOWED_HOSTS 권장값, 프로덕션 브랜치는 문서에 없어 확인 안 됨. 환경변수 4개는 Vercel 화면에 입력함, ALLOWED_HOSTS는 첫 배포 후 도메인 확인해 추가하고 재배포. 대안은 Render. 무료 플랜 약관상 사용 가능 여부는 확인 안 됨
+- [x] NLI 배포 가능성 측정 | feat/nli-deploy-check | NLI 포함 구성을 배포해 함수 크기(한도 500MB), 모델 로딩 시간, 메모리, 한 건당 응답 시간이 기록됨 | 안 올라가면 2단계를 Claude 재확인으로 대체하거나 배포 환경을 바꾼다. 완료(2026-12-23): Preview에서 동작함. 함수 399MB(화면 표시), cold 8.6초, 이후 0.4~0.5초, 메모리 최대 874MB (`docs/NLI_실험결과.md`). 코드와 torch 의존성은 `feat/nli-deploy-check`에만 있고 `feat/nli-judge`에서 가져간다
+- [x] 사양서 작성 | docs/spec | `docs/SPEC.md`에 JSON 스키마, 일치율 식, 별칭 사전 초안, 내보내기 형식이 있음 (사용자 승인 필요) | 완료(2026-12-23): 사용자 승인. 미정은 NLI 기준값, `max_tokens`, 이미지 입력 방식
 
 ## 1순위 (반드시)
-- [ ] 기술 추출 프롬프트와 응답 파싱 | feat/extract-skills | 샘플 포트폴리오 텍스트로 스키마에 맞는 JSON을 반환, 학습 중·계획·관심 표현만 있는 기술은 추출되지 않음(샘플 기준), 모델은 목(mock)으로 테스트 | 출력은 짧게, `max_tokens` 제한
-- [ ] 근거 문장 원문 검증 | feat/verify-evidence | 원문에 없는 근거 문장이 있으면 해당 기술이 제거됨 (테스트) |
-- [ ] 기술명 정규화(별칭 사전) | feat/normalize | 별칭 사전의 표기들이 하나의 기술명으로 통일됨 (예: Spring / Spring Boot) | 별칭 사전은 SPEC 승인 후 확정
-- [ ] 근거 판정(NLI 모델) | feat/nli-judge | 샘플 (근거 문장, 기술) 쌍에서 뒷받침하는 쌍은 "확인됨", 부정·무관한 쌍은 "약함", 모델 로딩 실패 시 단계를 건너뛰고 안내가 표시됨 | 가설 문구는 "작성자는 {기술}(으)로 기능을 구현했다." 기준값 미정(후보 0.4~0.7). "약함"은 삭제하지 않고 표시만. 공고 요구 문장에는 적용하지 않음. 배포 측정 결과에 따라 Claude 재확인으로 대체될 수 있음
-- [ ] 비교·일치율·공통 부족 기술 집계 | feat/compare | 샘플 공고 2~3개로 기대값과 일치 (모델 호출 없이 테스트) | 일치율 식은 SPEC 승인 후 확정
-- [ ] 회사별 강조 기술 정리 | feat/highlight | 공고 요구 기술 중 근거가 있는 기술만 근거 문장과 함께 반환됨 (테스트) |
-- [ ] 입력 정제·상한 | feat/input-cleaning | 정제 후 글자 수가 상한 이하로 줄고, 상한을 넘는 입력은 잘리거나 거부되며 안내가 표시됨 | 이스케이프 문자·태그 제거, 다음 큰 제목에서 자르기
-- [ ] PDF 업로드, 텍스트 추출, 개인정보 마스킹 | feat/pdf-masking | 이메일, 전화번호, 주소가 마스킹됨, 입력한 이름이 제거됨, 4.5MB 초과 시 거부, 텍스트 없는 PDF는 오류 안내, 파일이 디스크에 남지 않음 | 마스킹은 완전하지 않음을 업로드 화면에 안내. 마스킹 후에만 Claude API로 전송
-- [ ] 기술 확인 화면 | feat/skill-review | 추출 기술 목록을 수정할 수 있고, "근거 약함" 항목의 포함 여부를 선택할 수 있음 | 사용자가 직접 추가한 기술은 근거가 없으므로 강조 기술에서 제외(SPEC 확정 전까지 가정)
-- [ ] 결과 화면 | feat/result-page | 회사별 결과와 공통 부족 기술이 화면에 표시됨, README에 주요 기능·사용법 추가 | "근거가 있는가"만 판단함을 화면에 명시
-- [ ] 도메인 제한 | feat/domain-guard | 허용 목록(jobkorea.co.kr, saramin.co.kr, 사람인 이미지 서버) 밖의 주소는 접속하지 않고 캡처 이미지 입력을 안내함 (테스트) | 추적용 값은 쓰지 않고 공고 번호만으로 요청 주소를 구성(SSRF 방지)
-- [ ] 잡코리아 링크 읽기 | feat/jobkorea-fetch | 저장한 샘플 HTML에서 주요업무·자격요건·우대사항만 추출, 실패 시 캡처 이미지 안내 | 구현 전 잡코리아 약관과 robots.txt 확인(확인 안 됨). 허용되지 않으면 캡처 이미지 입력으로만 지원
-- [ ] 비저장 검증 | feat/no-storage-check | 요청 처리 후 서버에 업로드 파일, 공고 내용, 결과가 남지 않음 (테스트) | 로그에도 포트폴리오·공고 내용·링크를 출력하지 않는다
+- [x] 기술 추출 프롬프트와 응답 파싱 | feat/extract-skills | 샘플 포트폴리오 텍스트로 스키마에 맞는 JSON을 반환, 학습 중·계획·관심 표현만 있는 기술은 추출되지 않음(샘플 기준), 모델은 목(mock)으로 테스트 | 출력은 짧게, `max_tokens` 제한. 진행(2026-12-23): 완료. haiku-5-5 실제 호출에서 학습·계획·관심 기술이 모두 제외됨(가상 샘플 1건). 남은 것: "AWS EC2"처럼 세부 서비스명으로 나와 별칭 사전의 AWS와 맞지 않음, `feat/normalize`에서 처리
+- [x] 근거 문장 원문 검증 | feat/verify-evidence | 원문에 없는 근거 문장이 있으면 해당 기술이 제거됨 (테스트) | 완료(2026-12-23): `core/evidence.py`. 연속 공백·줄바꿈 차이만 허용. 화면 흐름 연결은 뒤 작업에서
+- [x] 기술명 정규화(별칭 사전) | feat/normalize | 별칭 사전의 표기들이 하나의 기술명으로 통일됨 (예: Spring / Spring Boot) | 완료(2026-12-23): `core/normalize.py`, AWS 세부 서비스명(EC2, S3, RDS) 별칭 추가. 중복 합치기와 사전에 없는 이름의 대소문자 비교는 `feat/compare`에서
+- [x] 근거 판정(NLI 모델) | feat/nli-judge | 샘플 (근거 문장, 기술) 쌍에서 뒷받침하는 쌍은 "확인됨", 부정·무관한 쌍은 "약함", 모델 로딩 실패 시 단계를 건너뛰고 안내가 표시됨 | 가설 문구는 "작성자는 {기술}(으)로 기능을 구현했다." 기준값 미정(후보 0.4~0.7). "약함"은 삭제하지 않고 표시만. 공고 요구 문장에는 적용하지 않음. 완료(2026-12-23): `core/nli.py`, 임시 기준값 0.5. 실제 모델에서 사전 실험 문장 13건이 기대와 같음(문구를 고를 때 쓴 문장이라 정확도 근거는 아님). 구현이 아닌 동사(배포 등)는 "약함"이 될 수 있음. `main`에 올리기 전 Vercel Production에 `VERCEL_SUPPORT_LARGE_FUNCTIONS`, `HF_HOME` 추가 필요
+- [x] 비교·일치율·공통 부족 기술 집계 | feat/compare | 샘플 공고 2~3개로 기대값과 일치 (모델 호출 없이 테스트) | 완료(2026-12-23): `core/compare.py`. 부족 기술은 1개 회사만 요구해도 전부 집계(SPEC). 강조 기술은 `feat/highlight`에서
+- [x] 회사별 강조 기술 정리 | feat/highlight | 공고 요구 기술 중 근거가 있는 기술만 근거 문장과 함께 반환됨 (테스트) | 완료(2026-12-23): `core/highlight.py`, `compare` 결과의 `highlights`. 직접 추가한 기술은 제외
+- [x] 입력 정제·상한 | feat/input-cleaning | 정제 후 글자 수가 상한 이하로 줄고, 상한을 넘는 입력은 잘리거나 거부되며 안내가 표시됨 | 완료(2026-12-23): `core/cleaning.py`, 상한 포트폴리오 20,000자·공고 8,000자. 연결할 때 근거 검증의 원문은 정제 결과를 쓸 것. "다음 큰 제목에서 자르기"는 `feat/jobkorea-fetch`로 옮김
+- [x] PDF 업로드, 텍스트 추출, 개인정보 마스킹 | feat/pdf-masking | 이메일, 전화번호, 주소가 마스킹됨, 입력한 이름이 제거됨, 4.5MB 초과 시 거부, 텍스트 없는 PDF는 오류 안내, 파일이 디스크에 남지 않음 | 마스킹은 완전하지 않음을 업로드 화면에 안내. 마스킹 후에만 Claude API로 전송. 완료(2026-12-23): 업로드와 마스킹까지(`/portfolio/upload`). Claude 추출 연결은 `feat/skill-review`에서. 마스킹은 GitHub 주소, 학교·회사명 등을 가리지 않음. 본인 PDF의 한국어 추출 품질은 확인 안 됨
+- [x] 기술 확인 화면 | feat/skill-review | 추출 기술 목록을 수정할 수 있고, "근거 약함" 항목의 포함 여부를 선택할 수 있음 | 사용자가 직접 추가한 기술은 근거가 없으므로 강조 기술에서 제외(SPEC 확정 전까지 가정). 진행(2026-12-23): 업로드에서 추출·검증·판정·목록 화면까지 연결, 로컬 실제 호출 확인. 완료: 사용자가 Preview에서 실제 포트폴리오로 확인. 남은 것: "AWS Lightsail"이 AWS로 합쳐지지 않음, 모델 이름(gpt-4o-mini)도 기술로 추출됨
+- [x] 결과 화면 | feat/result-page | 회사별 결과와 공통 부족 기술이 화면에 표시됨, README에 주요 기능·사용법 추가 | "근거가 있는가"만 판단함을 화면에 명시. 진행(2026-12-23): 링크 입력, 분석, 비교 화면과 README 작성. 로컬에서 실제 공고 1건 확인. 완료: 사용자가 Preview에서 확인, 배포 서버에서 잡코리아 공고 3건이 읽힘. "Boot" 분리와 전자정부프레임워크 표기 차이는 `fix/skill-alias`에서 별칭 추가
+- [x] 도메인 제한 | feat/domain-guard | 허용 목록(jobkorea.co.kr, saramin.co.kr, 사람인 이미지 서버) 밖의 주소는 접속하지 않고 캡처 이미지 입력을 안내함 (테스트) | 추적용 값은 쓰지 않고 공고 번호만으로 요청 주소를 구성(SSRF 방지). 완료(2026-12-23): `core/job_url.py`. 사람인 이미지 서버 주소는 확인 안 됨, `feat/saramin-image`에서 추가
+- [x] 잡코리아 링크 읽기 | feat/jobkorea-fetch | 저장한 샘플 HTML에서 주요업무·자격요건·우대사항만 추출, 실패 시 캡처 이미지 안내 | 구현 전 잡코리아 약관과 robots.txt 확인(확인 안 됨). 허용되지 않으면 캡처 이미지 입력으로만 지원. 본문은 다음 큰 제목에서 자른다. 요청은 `parse_job_url`이 만든 주소만 쓰고, 리다이렉트는 따라가지 않거나 옮겨 간 주소를 다시 검사. 완료(2026-12-23): `core/jobkorea.py`(화면 연결은 `feat/result-page`). 약관의 크롤링 직접 금지 조항은 찾지 못함, robots.txt는 `/Recruit/` 허용. 기본 요청은 차단되어 `JobFit/0.1` 사용. 실제 공고 2건 중 1건 성공, 1건은 이미지 공고라 캡처 안내(사용자 브라우저 확인). 잡코리아에도 이미지 공고가 있음. 배포 서버 접속은 확인 안 됨
+- [x] 비저장 검증 | feat/no-storage-check | 요청 처리 후 서버에 업로드 파일, 공고 내용, 결과가 남지 않음 (테스트) | 로그에도 포트폴리오·공고 내용·링크를 출력하지 않는다. 완료(2026-12-28): `core/test_no_storage.py`. 처리하지 않은 예외의 메시지가 로그에 남던 것을 고침. 확인 범위 밖: Vercel 플랫폼 로그, Anthropic 쪽 데이터 보관, `ANTHROPIC_LOG=debug`, `DEBUG=True` 오류 화면(배포 환경에 `DEBUG`, `ANTHROPIC_LOG`를 넣지 않는다)
 
 ## 2순위 (가능하면)
 - [ ] 사람인 링크 → 공고 이미지 읽기 | feat/saramin-image | rec_idx로 이미지 주소를 얻어 전사까지 동작 (실제 접속은 수동 확인) | 서버 IP 차단 여부는 확인 안 됨. 구현 전 사람인 약관과 robots.txt 확인. 이미지 입력 방식(전체/세로 분할/윗부분)은 정확도와 토큰 측정 후 결정
