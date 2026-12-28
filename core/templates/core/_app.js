@@ -7,6 +7,7 @@ const jobForm = $("job-form");
 const STATUS = { confirmed: "근거 확인됨", weak: "근거 약함", unchecked: "판정 안 함" };
 const TYPE = { required: "필수", preferred: "우대" };
 let skills = [];
+let links = [];
 let hasResult = false;
 let current = 1;
 
@@ -145,6 +146,40 @@ function showReview() {
   updateSteps();
 }
 
+function renderLinks() {
+  $("link-list").replaceChildren(...links.map((link, index) => {
+    const remove = element("button", { type: "button", textContent: "삭제" });
+    remove.addEventListener("click", () => {
+      links.splice(index, 1);
+      $("link-status").textContent = "";
+      resetResult();
+      renderLinks();
+    });
+    return element("li", {}, element("div", {}, element("span", { textContent: link }), remove));
+  }));
+}
+
+// 입력한 링크를 목록에 넣는다. 넣지 못하면 이유를 보이고 false.
+function addLink() {
+  const input = $("job-link");
+  const link = input.value.trim();
+  const status = $("link-status");
+  status.textContent = "";
+  if (!link) return true;
+  if (links.includes(link)) { status.textContent = "이미 추가한 링크입니다."; return false; }
+  if (links.length >= 5) { status.textContent = "링크는 5개까지 추가할 수 있습니다."; return false; }
+  links.push(link);
+  input.value = "";
+  resetResult();
+  renderLinks();
+  return true;
+}
+
+$("add-link-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  addLink();
+});
+
 function skillItems(title, items, describe) {
   const list = element("ul", { className: "items" }, ...items.map((skill) => {
     const item = element("li", {}, `${skill.name} (${TYPE[skill.type]})`);
@@ -193,10 +228,10 @@ jobForm.addEventListener("submit", async (event) => {
   const addError = (text) => errors.append(element("li", { textContent: text }));
   errors.replaceChildren();
   resetResult();
-  const links = [...new Set($("job-links").value.split("\n").map((line) => line.trim()).filter(Boolean))];
+  if (!addLink()) return;  // 입력칸에 남은 링크도 함께 비교한다.
   const mine = skills.filter((skill) => skill.included && skill.name.trim());
   if (!mine.length) { status.textContent = "비교할 내 기술을 하나 이상 선택해 주세요."; return; }
-  if (!links.length || links.length > 5) { status.textContent = "링크는 1개에서 5개까지 입력해 주세요."; return; }
+  if (!links.length) { status.textContent = "공고 링크를 하나 이상 추가해 주세요."; return; }
 
   const button = jobForm.querySelector("button");
   button.disabled = true;  // 중복 호출 방지

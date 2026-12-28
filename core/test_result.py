@@ -94,5 +94,5 @@ class CompareViewTests(SimpleTestCase):
 class ResultPageTests(SimpleTestCase):
     def test_page_has_compare_form_and_notice(self):
         html = self.client.get("/").content.decode()
-        for part in ('id="job-form"', 'id="job-links"', 'id="results"', "실력을 평가하지 않습니다"):
+        for part in ('id="job-form"', 'id="link-list"', 'id="results"', "실력을 평가하지 않습니다"):
             self.assertIn(part, html)

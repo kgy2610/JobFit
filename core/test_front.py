@@ -14,6 +14,11 @@ class FrontTests(SimpleTestCase):
         for step in range(1, 5):
             self.assertIn(f'data-step="{step}"', self.html)
 
+    def test_job_links_are_added_one_by_one(self):
+        for part in ('id="add-link-form"', 'id="job-link"', 'id="link-list"'):
+            self.assertIn(part, self.html)
+        self.assertNotIn("<textarea", self.html)
+
     def test_theme_colors_and_inlined_assets(self):
         for part in ("#393e41", "#f6f7eb", "function goTo(", "Spoqa Han Sans Neo"):
             self.assertIn(part, self.html)
